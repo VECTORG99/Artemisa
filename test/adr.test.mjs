@@ -24,3 +24,14 @@ test('ADR markdown files contain required headings', async () => {
     }
   }
 });
+
+test('npm audit ADR records both audit commands used by CI', async () => {
+  const markdown = await readFile(path.join(adrDir, '0010-npm-audit-ci-policy.md'), 'utf8');
+  const workflow = await readFile('.github/workflows/ci.yml', 'utf8');
+  const commands = [...workflow.matchAll(/output=\$\((npm audit [^\n]+?) 2>&1\)/g)].map(([, command]) => command);
+
+  assert.equal(commands.length, 2, 'expected the production gate and informational audit');
+  for (const command of commands) {
+    assert.ok(markdown.includes(`\`${command}\``), `ADR does not document ${command}`);
+  }
+});
